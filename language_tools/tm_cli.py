@@ -361,7 +361,9 @@ def _read_batch_units(paths, src_lang, tgt_lang, args, mono=False, tm_units=None
     file_units = {}
     for label, path in zip(tm_io.make_labels(paths), paths):
         ext = os.path.splitext(path)[1].lower()
-        if mono:
+        # a dita-text feed is monolingual by nature (one text per block, no pairs), so
+        # unlike a .docx it needs no --mono to say so
+        if mono or ext in mono_module.FEED_EXTS:
             # --mono: every input is a corpus or a monolingual source; a
             # .docx is read as one language only, never as a bilingual file
             # (an unsupported monolingual format errors, it is not re-read
@@ -608,7 +610,8 @@ def build_parser():
                           '(Exact/Fuzzy/Repetition/No Match word-count breakdown)')
     leverage_p.add_argument('input', help='file to analyze: a monolingual source (.docx -- the '
                                            'normal case: a new document you have not translated '
-                                           'yet) or an existing .tmx/.sdltm corpus')
+                                           'yet; or .jsonl, the text feed `dita-text` prints for '
+                                           'a DITA project) or an existing .tmx/.sdltm corpus')
     leverage_p.add_argument('--tm', required=True,
                              help='reference .tmx or .sdltm file to match candidates against')
     leverage_p.add_argument('--src', help='source language code exactly as the TM stores it, e.g. '
@@ -668,7 +671,8 @@ def build_parser():
     quote_p.add_argument('inputs', nargs='+',
                           help='one or more files to quote: bilingual sources (docx/xlsx/csv/tsv) '
                                'or already-converted .tmx/.sdltm corpora -- mixed batches allowed; '
-                               'with --mono, monolingual .docx files (and corpora) instead')
+                               'with --mono, monolingual .docx files (and corpora) instead; a '
+                               '.jsonl `dita-text` feed is always read as monolingual')
     quote_p.add_argument('--mono', action='store_true',
                           help='read .docx inputs as monolingual documents (one language, not '
                                'source/target pairs) -- the normal case for quoting a document '

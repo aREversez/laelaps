@@ -59,7 +59,7 @@ biconvert input.docx --src en-US --tgt zh-CN --min-confidence 0.6   # 低质量�
 
 ### TM 维护（`tmtool` 命令行 / GUI「语料维护」「对齐检查」页）
 
-`clean`/`merge`/`leverage`/`compare`/`stats`/`qa` 这些子命令只处理 tmx/sdltm 语料库文件，不涉及双语源文件转换，所以命令行是独立的 `tmtool`，不是 `biconvert` 的子选项；GUI 里对应侧边栏的「语料维护」，五个标签页（清理/合并/杠杆分析/对比/统计）分别对应下面前五个子命令，内部调的是同一套 `language_tools.tm.*` 函数。`leverage`/`quote` 是另一处例外：它们的待分析文件除了语料库，还可以是**单语 `.docx`**（一份还没翻译的新文档，按句切分后去匹配 TM；`leverage` 直接按扩展名识别、`--src` 必填、`--tgt` 在 TM 只有一个目标语言时可省；`quote` 里 `.docx` 默认仍按双语稿读，要按单语读须显式加 `--mono`）。`align` 子命令是个例外——它处理的是双语源文件（docx/xlsx/csv/tsv），不是语料库，参数和 `biconvert` 的双语源文件那部分（`--layout`/`--sheet`/`--src-col`/`--tgt-col`/`--delimiter`/`--header`）是同一套，跟 GUI「对齐检查」页调的是同一个 `language_tools.align_report`。
+`clean`/`merge`/`leverage`/`compare`/`stats`/`qa` 这些子命令只处理 tmx/sdltm 语料库文件，不涉及双语源文件转换，所以命令行是独立的 `tmtool`，不是 `biconvert` 的子选项；GUI 里对应侧边栏的「语料维护」，五个标签页（清理/合并/杠杆分析/对比/统计）分别对应下面前五个子命令，内部调的是同一套 `language_tools.tm.*` 函数。`leverage`/`quote` 是另一处例外：它们的待分析文件除了语料库，还可以是 `dita-text` 输出的 **DITA 文本 feed（`.jsonl`，按扩展名识别，不需要 `--mono`；`--src` 选哪种语言就只读哪种）**，或**单语 `.docx`**（一份还没翻译的新文档，按句切分后去匹配 TM；`leverage` 直接按扩展名识别、`--src` 必填、`--tgt` 在 TM 只有一个目标语言时可省；`quote` 里 `.docx` 默认仍按双语稿读，要按单语读须显式加 `--mono`）。`align` 子命令是个例外——它处理的是双语源文件（docx/xlsx/csv/tsv），不是语料库，参数和 `biconvert` 的双语源文件那部分（`--layout`/`--sheet`/`--src-col`/`--tgt-col`/`--delimiter`/`--header`）是同一套，跟 GUI「对齐检查」页调的是同一个 `language_tools.align_report`。
 
 ```bash
 tmtool clean a.tmx                                    # 原地清理：normalize + 去重 + 去空段
@@ -71,6 +71,7 @@ tmtool leverage new.tmx --tm ref.tmx                    # 杠杆分析：new 里
 tmtool leverage new.tmx --tm ref.tmx --export report.csv  # 逐句导出匹配等级/匹配率 CSV（报价、工作量评估用）
 tmtool leverage new.docx --tm ref.tmx --src en-US          # 待分析的是还没翻译的单语 docx：按句切分后对照 ref TM 分档（--src 须与 TM 里存的语言代码一致，--tgt 在 TM 只有一个目标语言时可省）
 tmtool quote new.docx --tm ref.tmx --mono --src en-US      # 报价：--mono 表示 docx 是单语文档（不加则仍按双语稿读）
+tmtool leverage feed.jsonl --tm ref.tmx --src en-US        # feed.jsonl 是 `dita-text --map guide.ditamap --out feed.jsonl` 的输出
 tmtool compare a.tmx b.tmx c.tmx                        # 多 TM 对比：独有/一致/冲突句段统计，冲突=同一原文在不同库译文不一致
 tmtool compare a.tmx b.tmx --export conflicts.csv      # 导出冲突审阅 CSV（一行一个冲突原文，一列一个库）
 tmtool stats a.tmx b.tmx                                # 条目数/去重率/空段/语言对分布/语料老龄化/语言对×领域交叉表（多文件算总账）

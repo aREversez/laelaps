@@ -1,3 +1,4 @@
+import json
 import os
 import subprocess
 import sys
@@ -1134,3 +1135,51 @@ def test_leverage_monolingual_csv_export_has_tm_match_columns_but_corpus_export_
     result = _run(['leverage', str(cand), '--tm', str(tm), '--export', str(corpus_csv)])
     assert result.returncode == 0, result.stderr
     assert corpus_csv.read_text(encoding='utf-8-sig').splitlines()[0].endswith('leverage_band,match_pct')
+
+
+# ---- leverage / quote on a dita-text feed -------------------------------------
+
+_DITA_FEED = os.path.join(os.path.dirname(__file__), 'fixtures', 'dita_text', 'feed.jsonl')
+
+
+def _dita_tm(tmp_path):
+    tm = tmp_path / 'tm.tmx'
+    _write_tmx(tm, [_u('Do not remove the mesh.', '请勿删除网格。'), _u('Click Run.', '单击“运行”。')])
+    return tm
+
+
+def test_leverage_reads_a_dita_text_feed_and_bands_it_against_the_tm(tmp_path):
+    result = _run(['leverage', _DITA_FEED, '--tm', str(_dita_tm(tmp_path)), '--src', 'en-US'])
+    assert result.returncode == 0, result.stderr
+    # six English sentences; the Chinese topic of the same feed is not counted
+    assert 'Total=6' in result.stdout
+    assert '  exact: 2 segments' in result.stdout
+
+
+def test_leverage_feed_export_lists_the_english_sentences_with_their_matches(tmp_path):
+    out = tmp_path / 'out.csv'
+    result = _run(['leverage', _DITA_FEED, '--tm', str(_dita_tm(tmp_path)), '--src', 'en-US',
+                   '--export', str(out)])
+    assert result.returncode == 0, result.stderr
+    text = out.read_text(encoding='utf-8-sig')
+    assert '4,Do not remove the mesh.,,exact,100.0,Do not remove the mesh.,请勿删除网格。' in text
+    assert '划分网格' not in text  # the Chinese topic of the same feed is not a candidate
+
+
+def test_leverage_feed_needs_src_like_any_monolingual_input(tmp_path):
+    result = _run(['leverage', _DITA_FEED, '--tm', str(_dita_tm(tmp_path))])
+    assert result.returncode != 0 and '--src is required' in result.stderr
+
+
+def test_quote_reads_a_dita_text_feed_without_mono(tmp_path):
+    result = _run(['quote', _DITA_FEED, '--tm', str(_dita_tm(tmp_path)), '--src', 'en-US'])
+    assert result.returncode == 0, result.stderr
+    assert 'Files=1 Segments=6' in result.stdout
+
+
+def test_a_jsonl_that_is_not_a_feed_is_refused_with_its_line_number(tmp_path):
+    bad = tmp_path / 'train.jsonl'
+    bad.write_text(json.dumps({'src_lang': 'en-US', 'tgt_lang': 'zh-CN', 'src': 'a', 'tgt': 'b'}) + '\n',
+                   encoding='utf-8')
+    result = _run(['leverage', str(bad), '--tm', str(_dita_tm(tmp_path)), '--src', 'en-US'])
+    assert result.returncode != 0 and 'train.jsonl:1' in result.stderr and 'not a dita-text record' in result.stderr

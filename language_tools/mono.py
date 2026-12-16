@@ -22,10 +22,15 @@ from language_tools.align.repair import NULL_REPAIRER, load_repairs
 from language_tools.align.splitters import pick_splitter
 from language_tools.model import TranslationUnit
 from language_tools.readers_mono import docx as docx_mono
+from language_tools.readers_mono import dita_text
 from language_tools.tm import io as tm_io
 
 MONOLINGUAL_READERS = {'.docx': docx_mono.read}
-SUPPORTED_EXTS = tuple(MONOLINGUAL_READERS)
+# A dita-text feed is not a file of paragraphs: every block carries its own topic
+# file, line and language, so it has its own branch in read_source() instead of an
+# entry in MONOLINGUAL_READERS (whose readers return bare paragraph strings).
+FEED_EXTS = ('.jsonl',)
+SUPPORTED_EXTS = tuple(MONOLINGUAL_READERS) + FEED_EXTS
 GRANULARITIES = ('sentence', 'paragraph')
 
 # Bilingual-source extensions that have no monolingual reader yet: named in
@@ -42,9 +47,15 @@ def read_source(path, src_lang, tgt_lang, *, granularity='sentence', repair_path
     non-empty paragraph it came from (several sentences of one paragraph
     share a key). Raises ``ValueError`` for an unsupported extension or an
     unknown granularity, never a silent empty result for either.
+
+    A ``.jsonl`` input is a ``dita-text`` feed (see ``readers_mono/dita_text.py``):
+    only the blocks written in ``src_lang`` are read, ``source_file`` is the DITA
+    topic each block came from, ``source_key`` its line there, and
+    ``meta['dita']`` its element (and ``id`` / ``keys`` when it has them). A block
+    is the paragraph, so ``granularity='paragraph'`` keeps it whole.
     """
     ext = os.path.splitext(path)[1].lower()
-    if ext not in MONOLINGUAL_READERS:
+    if ext not in SUPPORTED_EXTS:
         raise ValueError(_unsupported_message(path, ext))
     if granularity not in GRANULARITIES:
         raise ValueError('unknown granularity %r (expected one of %s)' % (granularity, list(GRANULARITIES)))
@@ -52,27 +63,33 @@ def read_source(path, src_lang, tgt_lang, *, granularity='sentence', repair_path
         raise ValueError('src_lang and tgt_lang are required for a monolingual source file '
                           '(%r carries no language info of its own)' % path)
 
-    paragraphs = MONOLINGUAL_READERS[ext](path)
+    if ext in FEED_EXTS:
+        blocks = dita_text.for_language(dita_text.read(path), src_lang)
+        paragraphs = [b.text for b in blocks]
+        origins = [(b.file, str(b.line), {'dita': b.meta}) for b in blocks]
+    else:
+        paragraphs = MONOLINGUAL_READERS[ext](path)
+        origins = [(path, str(i), {}) for i in range(1, len(paragraphs) + 1)]
 
     if granularity == 'paragraph':
-        segmented = [(str(i), [text]) for i, text in enumerate(paragraphs, 1)]
+        segmented = [(i, [text]) for i, text in enumerate(paragraphs)]
     else:
         split, _join, lang_tag = pick_splitter(src_lang, paragraphs[0] if paragraphs else '', 'src')
         repairer = load_repairs(repair_path) if repair_path else NULL_REPAIRER
         repair_fn = repairer.for_lang(lang_tag)
-        segmented = [(str(i), split(text, repair_fn)) for i, text in enumerate(paragraphs, 1)]
+        segmented = [(i, split(text, repair_fn)) for i, text in enumerate(paragraphs)]
 
     return [
         TranslationUnit(src_lang=src_lang, tgt_lang=tgt_lang, src_text=sentence, tgt_text='',
-                        source_file=path, source_key=key)
-        for key, sentences in segmented for sentence in sentences
+                        source_file=origins[i][0], source_key=origins[i][1], meta=dict(origins[i][2]))
+        for i, sentences in segmented for sentence in sentences
     ]
 
 
 def is_monolingual(path):
     """True if ``path``'s extension is a monolingual source format (so a
     leverage input needs language codes and is analyzed as one language)."""
-    return os.path.splitext(path)[1].lower() in MONOLINGUAL_READERS
+    return os.path.splitext(path)[1].lower() in SUPPORTED_EXTS
 
 
 def read_candidates(path, src_lang=None, tgt_lang=None, *, granularity='sentence', repair_path=None,
@@ -91,7 +108,7 @@ def read_candidates(path, src_lang=None, tgt_lang=None, *, granularity='sentence
     ext = os.path.splitext(path)[1].lower()
     if ext in tm_io.SUPPORTED_EXTS:
         return tm_io.read_corpus(path)
-    if ext in MONOLINGUAL_READERS:
+    if ext in SUPPORTED_EXTS:
         if tm_units is not None:
             src_lang, tgt_lang = resolve_language_pair(tm_units, src_lang, tgt_lang)
         return read_source(path, src_lang, tgt_lang, granularity=granularity, repair_path=repair_path)
