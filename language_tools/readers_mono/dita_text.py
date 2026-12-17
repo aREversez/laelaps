@@ -16,6 +16,12 @@ later ``dita-text`` can add one without breaking this reader. A malformed line i
 an error naming the line, never a skipped one: a feed that is silently missing
 blocks would make every report built on it look cleaner than the document is.
 
+A feed may carry a meta record, ``{"format":"dita-text","version":1}``, ``dita-text``
+prints it first. It is not a block: the reader checks it and skips it wherever it
+stands (concatenated feeds hold several). A ``version`` newer than ``SUPPORTED_VERSION``
+is an error naming both numbers, since a breaking change to a frozen field is what bumps
+it. A feed without one is still accepted: feeds written before the meta record exist.
+
 Languages: one feed may hold several (a map that publishes a Chinese and an
 English topic). ``for_language`` picks the blocks of one language and raises when
 there are none, listing the languages the feed does hold, rather than returning
@@ -23,6 +29,9 @@ an empty list that reads as "nothing to report".
 """
 import json
 from dataclasses import dataclass
+
+FORMAT = 'dita-text'
+SUPPORTED_VERSION = 1
 
 
 @dataclass(frozen=True)
@@ -55,7 +64,8 @@ def read(path):
     Raises ``ValueError`` (message starts ``path:line:``) for a line that is not a
     JSON object or lacks a required field, and for a file that holds no record at
     all -- an empty feed means ``dita-text`` read nothing, which is worth stopping
-    for rather than reporting as a clean run. Blank lines are allowed.
+    for rather than reporting as a clean run (a meta record alone is no record).
+    Blank lines are allowed.
     """
     blocks = []
     saw_record = False
@@ -66,6 +76,8 @@ def read(path):
             if not raw.strip():
                 continue
             block = _parse_line(raw, '%s:%d' % (path, number))
+            if block is None:  # a meta record: checked, not a block
+                continue
             saw_record = True
             if block.text.strip():
                 blocks.append(block)
@@ -101,6 +113,17 @@ def _matches(wanted, other):
     return len(wanted) == 1 or len(other) == 1 or wanted[1] == other[1]
 
 
+def _check_meta(record, where):
+    if record['format'] != FORMAT:
+        raise ValueError('%s: unknown feed format %r; this reader reads %r' % (where, record['format'], FORMAT))
+    version = record.get('version')
+    if isinstance(version, bool) or not isinstance(version, int) or version < 1:
+        raise ValueError('%s: "version" must be a whole number from 1' % where)
+    if version > SUPPORTED_VERSION:
+        raise ValueError('%s: the feed is dita-text version %d, this reader supports up to version %d; '
+                         'update laelaps' % (where, version, SUPPORTED_VERSION))
+
+
 def _parse_line(raw, where):
     try:
         record = json.loads(raw)
@@ -108,6 +131,9 @@ def _parse_line(raw, where):
         raise ValueError('%s: not valid JSON (%s); a dita-text feed is one JSON object per line' % (where, e)) from None
     if not isinstance(record, dict):
         raise ValueError('%s: expected a JSON object, got %s' % (where, type(record).__name__))
+    if 'format' in record and 'file' not in record:
+        _check_meta(record, where)
+        return None
     missing = [k for k in ('file', 'line', 'element', 'text') if k not in record]
     if missing:
         raise ValueError('%s: not a dita-text record, missing %s' % (where, ', '.join(missing)))

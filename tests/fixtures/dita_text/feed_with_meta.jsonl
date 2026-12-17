@@ -1,0 +1,8 @@
+{"format":"dita-text","version":1}
+{"file":"topics/intro.dita","line":4,"element":"title","lang":"en-US","text":"About Acme Solver","keys":["product"]}
+{"file":"topics/intro.dita","line":5,"element":"shortdesc","lang":"en-US","text":"Use the Solver to run an FEA study. Check the mesh first."}
+{"file":"topics/intro.dita","line":7,"element":"p","id":"warn","lang":"en-US","text":"Do not remove the mesh."}
+{"file":"topics/intro.dita","line":8,"element":"li","lang":"en-US","text":"Open the model."}
+{"file":"topics/intro.dita","line":8,"element":"li","lang":"en-US","text":"Click Run."}
+{"file":"topics/mesh.dita","line":4,"element":"title","lang":"zh-CN","text":"划分网格"}
+{"file":"topics/mesh.dita","line":5,"element":"cmd","lang":"zh-CN","text":"单击网格。"}

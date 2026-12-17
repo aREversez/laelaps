@@ -7,6 +7,8 @@ from language_tools import mono
 from language_tools.readers_mono import dita_text
 
 FEED = os.path.join(os.path.dirname(__file__), 'fixtures', 'dita_text', 'feed.jsonl')
+FEED_META = os.path.join(os.path.dirname(__file__), 'fixtures', 'dita_text', 'feed_with_meta.jsonl')
+META = {'format': 'dita-text', 'version': 1}
 # FEED is the real output of `dita-text --map guide.ditamap` on a two-topic project (an English
 # topic with a key, a conref-free list and a codeblock, and a Chinese task), not a hand-written
 # imitation of it: the reader is only worth anything if it reads what the tool really prints.
@@ -100,6 +102,52 @@ def test_a_training_data_jsonl_is_recognised_as_not_a_feed(tmp_path):
     path = _feed(tmp_path, {'src_lang': 'en-US', 'tgt_lang': 'zh-CN', 'src': 'Hello', 'tgt': '你好'})
     with pytest.raises(ValueError, match='not a dita-text record'):
         dita_text.read(path)
+
+
+# ---- meta record ------------------------------------------------------------
+
+def test_a_meta_record_is_skipped_and_the_blocks_are_the_same_as_without_it():
+    assert dita_text.read(FEED_META) == dita_text.read(FEED)
+
+
+def test_a_meta_record_in_the_middle_is_skipped_too(tmp_path):
+    # concatenated feeds (`cat a.jsonl b.jsonl`) carry one meta record per part
+    blocks = dita_text.read(_feed(tmp_path, META, _rec(), META, _rec(line=2)))
+    assert [b.line for b in blocks] == [1, 2]
+
+
+def test_a_feed_without_a_meta_record_is_still_accepted(tmp_path):
+    assert len(dita_text.read(_feed(tmp_path, _rec()))) == 1
+
+
+def test_a_meta_record_alone_is_still_an_empty_feed(tmp_path):
+    with pytest.raises(ValueError, match='no records'):
+        dita_text.read(_feed(tmp_path, META))
+
+
+def test_a_newer_version_is_an_error_naming_both_versions(tmp_path):
+    path = _feed(tmp_path, {'format': 'dita-text', 'version': 2}, _rec())
+    with pytest.raises(ValueError) as e:
+        dita_text.read(path)
+    assert '%s:1:' % path in str(e.value) and 'version 2' in str(e.value) and 'version 1' in str(e.value)
+
+
+def test_a_meta_record_with_another_format_is_an_error_not_skipped(tmp_path):
+    path = _feed(tmp_path, _rec(), {'format': 'something-else', 'version': 1})
+    with pytest.raises(ValueError) as e:
+        dita_text.read(path)
+    assert '%s:2:' % path in str(e.value) and 'something-else' in str(e.value)
+
+
+@pytest.mark.parametrize('version', [None, 0, -1, '1', 1.5, True])
+def test_a_meta_record_needs_a_whole_number_version(tmp_path, version):
+    meta = {'format': 'dita-text'} if version is None else {'format': 'dita-text', 'version': version}
+    with pytest.raises(ValueError, match='"version"'):
+        dita_text.read(_feed(tmp_path, meta, _rec()))
+
+
+def test_a_block_that_happens_to_carry_a_format_field_is_still_a_block(tmp_path):
+    assert len(dita_text.read(_feed(tmp_path, _rec(format='future')))) == 1
 
 
 # ---- language selection -----------------------------------------------------
