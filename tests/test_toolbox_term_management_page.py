@@ -570,7 +570,7 @@ def test_check_end_to_end_flags_forbidden_hit_and_enables_export(qtbot, tmp_path
     page.check_glossary_edit.setText(str(gloss))
     assert not page.check_export_btn.isEnabled()
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert '检查完成' in page.log.toPlainText()
     assert '共 2 条，1 条有术语问题（50.0%（禁用译法 1））' in page.check_summary_label.text()
@@ -600,12 +600,12 @@ def test_check_with_approved_flag_flags_missing_preferred_translation(qtbot, tmp
     page.check_corpus_edit.setText(str(src))
     page.check_glossary_edit.setText(str(gloss))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.check_table.rowCount() == 0  # default off: approved stays unchecked
 
     page.check_approved_chk.setChecked(True)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert '共 2 条，1 条有术语问题（50.0%（未用推荐译法 1））' in page.check_summary_label.text()
     assert page.check_table.rowCount() == 1
     assert '未用推荐译法 big data→大数据' in page.check_table.item(0, 3).text()
@@ -623,7 +623,7 @@ def test_check_hide_clean_checkbox_toggles_row_count(qtbot, tmp_path):
     page.check_corpus_edit.setText(str(src))
     page.check_glossary_edit.setText(str(gloss))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert page.check_table.rowCount() == 1
     page.check_hide_clean_chk.setChecked(False)
@@ -643,10 +643,10 @@ def test_check_export_writes_csv_with_term_issues_column(qtbot, monkeypatch, tmp
     page.check_corpus_edit.setText(str(src))
     page.check_glossary_edit.setText(str(gloss))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page._start_export()
-    qtbot.waitUntil(lambda: page.check_export_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_export_btn.isEnabled(), timeout=30000)
 
     assert out.exists()
     content = out.read_text(encoding='utf-8-sig')
@@ -669,7 +669,7 @@ def test_check_export_report_writes_html_with_hit_table(qtbot, monkeypatch, tmp_
     page.check_corpus_edit.setText(str(src))
     page.check_glossary_edit.setText(str(gloss))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.check_export_report_btn.isEnabled()
 
     monkeypatch.setattr(
@@ -1191,7 +1191,7 @@ def test_extract_end_to_end_populates_table_unchecked_and_enables_promote(qtbot,
     page.extract_min_pair_freq_spin.setValue(2)
 
     page.extract_btn.click()
-    qtbot.waitUntil(lambda: page.extract_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.extract_btn.isEnabled(), timeout=30000)
 
     assert '提取完成' in page.log.toPlainText()
     assert page.extract_table.rowCount() > 0

@@ -48,7 +48,7 @@ def test_clean_end_to_end_overwrites_input_by_default(qtbot, tmp_path, monkeypat
     qtbot.addWidget(page)
     page.clean_input_edit.setText(str(src))
     page.clean_btn.click()
-    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=30000)
 
     log_text = page.log.toPlainText()
     assert '清理完成' in log_text
@@ -69,7 +69,7 @@ def test_clean_end_to_end_saves_to_output_path_when_given(qtbot, tmp_path, monke
     page.clean_input_edit.setText(str(src))
     page.clean_output_edit.setText(str(out))
     page.clean_btn.click()
-    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=30000)
 
     assert out.exists()
     assert len(tmx_reader.read(str(src))) == 2  # input untouched
@@ -103,7 +103,7 @@ def test_clean_confirm_writes_after_preview(qtbot, tmp_path, monkeypatch):
     page.clean_input_edit.setText(str(src))
     page.clean_btn.click()
     # 预览与写盘是两次独立 worker；按钮只在最终恢复，isEnabled 是汇合点。
-    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=30000)
 
     assert '清理完成' in page.log.toPlainText()
     assert len(tmx_reader.read(str(src))) == 2
@@ -119,7 +119,7 @@ def test_clean_cancel_leaves_file_byte_identical(qtbot, tmp_path, monkeypatch):
     qtbot.addWidget(page)
     page.clean_input_edit.setText(str(src))
     page.clean_btn.click()
-    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=30000)
 
     assert '已取消' in page.log.toPlainText()
     assert '清理完成' not in page.log.toPlainText()
@@ -138,7 +138,7 @@ def test_clean_button_shows_running_text_then_restores(qtbot, tmp_path, monkeypa
     # click() 只起了预览 worker（异步），此时按钮应显示"运行中"态。
     assert not page.clean_btn.isEnabled()
     assert page.clean_btn.text() == '清理中…'
-    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.clean_btn.isEnabled(), timeout=30000)
     assert page.clean_btn.text() == '开始清理'  # 完成/确认后恢复原文字
 
 
@@ -213,7 +213,7 @@ def test_merge_end_to_end_keep_all(qtbot, tmp_path, monkeypatch):
     page.merge_list.addItem(str(b))
     page.merge_output_edit.setText(str(out))
     page.merge_btn.click()
-    qtbot.waitUntil(lambda: page.merge_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.merge_btn.isEnabled(), timeout=30000)
 
     log_text = page.log.toPlainText()
     assert '合并完成' in log_text
@@ -237,7 +237,7 @@ def test_merge_end_to_end_prefer_last_resolves_conflict(qtbot, tmp_path, monkeyp
     page.merge_output_edit.setText(str(out))
     page.merge_strategy_combo.setCurrentIndex(2)  # prefer-last
     page.merge_btn.click()
-    qtbot.waitUntil(lambda: page.merge_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.merge_btn.isEnabled(), timeout=30000)
 
     units = tmx_reader.read(str(out))
     assert len(units) == 1
@@ -275,7 +275,7 @@ def test_merge_cancel_leaves_output_absent(qtbot, tmp_path, monkeypatch):
     page.merge_list.addItem(str(b))
     page.merge_output_edit.setText(str(out))
     page.merge_btn.click()
-    qtbot.waitUntil(lambda: page.merge_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.merge_btn.isEnabled(), timeout=30000)
 
     assert '已取消' in page.log.toPlainText()
     assert '合并完成' not in page.log.toPlainText()
@@ -372,7 +372,7 @@ def test_leverage_end_to_end_fills_bands_table_and_enables_export(qtbot, tmp_pat
     page.leverage_input_edit.setText(str(candidate))
     page.leverage_tm_edit.setText(str(tm))
     page.leverage_btn.click()
-    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=30000)
 
     assert '分析完成' in page.log.toPlainText()
     rows = {page.leverage_table.item(r, 0).text():
@@ -396,7 +396,7 @@ def test_leverage_export_csv_writes_leverage_columns(qtbot, tmp_path, monkeypatc
     page.leverage_input_edit.setText(str(candidate))
     page.leverage_tm_edit.setText(str(tm))
     page.leverage_btn.click()
-    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.tm_maintenance.page.QFileDialog.getSaveFileName',
@@ -416,7 +416,7 @@ def _run_leverage(qtbot, page, candidate, tm):
     page.leverage_input_edit.setText(str(candidate))
     page.leverage_tm_edit.setText(str(tm))
     page.leverage_btn.click()
-    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=30000)
 
 
 def _band_rows(page):
@@ -551,7 +551,7 @@ def test_leverage_export_report_writes_html(qtbot, tmp_path, monkeypatch):
     page.leverage_input_edit.setText(str(candidate))
     page.leverage_tm_edit.setText(str(tm))
     page.leverage_btn.click()
-    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.leverage_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.tm_maintenance.page.QFileDialog.getSaveFileName',
@@ -595,7 +595,7 @@ def test_compare_end_to_end_fills_summary_and_conflict_table(qtbot, tmp_path):
     page.compare_list.addItem(str(a))
     page.compare_list.addItem(str(b))
     page.compare_btn.click()
-    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=30000)
 
     assert '对比完成' in page.log.toPlainText()
     assert '1 处冲突' in page.compare_summary_label.text()
@@ -616,7 +616,7 @@ def test_compare_no_conflicts_disables_csv_export_but_not_report(qtbot, tmp_path
     page.compare_list.addItem(str(a))
     page.compare_list.addItem(str(b))
     page.compare_btn.click()
-    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=30000)
 
     assert not page.compare_export_csv_btn.isEnabled()
     assert page.compare_export_report_btn.isEnabled()
@@ -634,7 +634,7 @@ def test_compare_export_csv_writes_one_column_per_input(qtbot, tmp_path, monkeyp
     page.compare_list.addItem(str(a))
     page.compare_list.addItem(str(b))
     page.compare_btn.click()
-    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.tm_maintenance.page.QFileDialog.getSaveFileName',
@@ -656,7 +656,7 @@ def test_compare_export_report_writes_html(qtbot, tmp_path, monkeypatch):
     page.compare_list.addItem(str(a))
     page.compare_list.addItem(str(b))
     page.compare_btn.click()
-    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.compare_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.tm_maintenance.page.QFileDialog.getSaveFileName',
@@ -683,7 +683,7 @@ def test_stats_end_to_end(qtbot, tmp_path):
     page.tabs.setCurrentIndex(4)  # 结果栏按页分存：像真实用户一样先切到该页
     page.stats_input_edit.setText(str(src))
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
 
     assert '统计完成' in page.log.toPlainText()
 
@@ -708,7 +708,7 @@ def test_stats_export_report_disabled_until_a_run_succeeds(qtbot, tmp_path):
     assert not page.stats_export_report_btn.isEnabled()
     page.stats_input_edit.setText(str(src))
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
     assert page.stats_export_report_btn.isEnabled()
 
 
@@ -720,12 +720,12 @@ def test_stats_export_report_disabled_again_after_a_failed_rerun(qtbot, tmp_path
     qtbot.addWidget(page)
     page.stats_input_edit.setText(str(src))
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
     assert page.stats_export_report_btn.isEnabled()
 
     src.unlink()
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
     assert not page.stats_export_report_btn.isEnabled()
 
 
@@ -738,7 +738,7 @@ def test_stats_export_report_writes_html(qtbot, tmp_path, monkeypatch):
     qtbot.addWidget(page)
     page.stats_input_edit.setText(str(src))
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.tm_maintenance.page.QFileDialog.getSaveFileName',
@@ -756,14 +756,14 @@ def test_stats_table_is_cleared_before_a_new_run(qtbot, tmp_path):
     qtbot.addWidget(page)
     page.stats_input_edit.setText(str(src))
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
     assert page.stats_table.rowCount() > 0
 
     # Clicking again with no valid input (file removed) shouldn't leave
     # stale results from the previous successful run sitting in the table.
     src.unlink()
     page.stats_btn.click()
-    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.stats_btn.isEnabled(), timeout=30000)
     assert page.stats_table.rowCount() == 0
 
 

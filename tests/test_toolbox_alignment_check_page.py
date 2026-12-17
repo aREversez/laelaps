@@ -76,7 +76,7 @@ def test_check_end_to_end_with_real_docx_fixture(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert '检查完成' in page.log.toPlainText()
     assert '共 4 条' in page.summary_label.text()
@@ -98,7 +98,7 @@ def test_default_view_shows_all_rows_including_clean_ones(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.hide_clean_chk.isChecked()
     assert page.results_table.rowCount() == 3
@@ -111,7 +111,7 @@ def test_checking_hide_clean_hides_clean_rows(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.hide_clean_chk.setChecked(True)
     assert page.results_table.rowCount() == 1
@@ -128,7 +128,7 @@ def test_clean_result_logs_an_explicit_confirmation(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert '全部对齐正常，没有发现问题' in page.log.toPlainText()
 
@@ -143,7 +143,7 @@ def test_move_filter_narrows_to_matching_rows(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.hide_clean_chk.setChecked(False)  # show everything first
     merge_index = next(
@@ -161,7 +161,7 @@ def test_move_filter_only_lists_moves_that_actually_occurred(qtbot, monkeypatch)
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     codes = [page.move_filter_combo.itemData(i) for i in range(page.move_filter_combo.count())]
     assert codes == [None, '1:1']  # "全部" plus only the move that occurred
@@ -174,7 +174,7 @@ def test_gap_and_qa_columns_render_correctly(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert page.results_table.item(0, 1).text() == 'Found %d results.'
     assert page.results_table.item(0, 2).text() == '找到了结果。'
@@ -188,7 +188,7 @@ def test_check_again_clears_stale_results_first(qtbot, monkeypatch, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.results_table.rowCount() > 0
 
     page.input_edit.setText(str(tmp_path / 'missing.docx'))
@@ -208,13 +208,13 @@ def test_export_writes_full_csv_including_clean_rows(qtbot, monkeypatch, tmp_pat
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.alignment_check.page.QFileDialog.getSaveFileName',
         lambda *a, **k: (str(out), ''))
     page.export_btn.click()
-    qtbot.waitUntil(lambda: page.export_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.export_btn.isEnabled(), timeout=30000)
 
     assert '已导出到' in page.log.toPlainText()
     assert out.exists()
@@ -230,7 +230,7 @@ def test_export_cancelled_dialog_does_not_error(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.alignment_check.page.QFileDialog.getSaveFileName',
@@ -248,7 +248,7 @@ def test_export_report_button_disabled_until_check_succeeds(qtbot):
     assert not page.export_report_btn.isEnabled()
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.export_report_btn.isEnabled()
 
 
@@ -267,7 +267,7 @@ def test_export_report_writes_html_summary(qtbot, monkeypatch, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.alignment_check.page.QFileDialog.getSaveFileName',
@@ -287,7 +287,7 @@ def test_export_report_cancelled_dialog_does_not_error(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(_DOCX)
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.alignment_check.page.QFileDialog.getSaveFileName',

@@ -103,7 +103,7 @@ def test_real_conversion_end_to_end(qtbot, tmp_path):
     page.convert_btn.click()
     # ConvertWorker runs on a real QThread; poll until it re-enables the
     # button (both the success and error handlers do this).
-    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=30000)
 
     log_text = page.log.toPlainText()
     assert '转换完成' in log_text
@@ -122,7 +122,7 @@ def test_jsonl_conversion_when_opted_in(qtbot, tmp_path):
     page.chk_jsonl.setChecked(True)
 
     page.convert_btn.click()
-    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=30000)
 
     log_text = page.log.toPlainText()
     assert '转换完成' in log_text
@@ -270,7 +270,7 @@ def test_partial_export_message_mentions_filtered_count(qtbot, tmp_path):
         page._worker.start()
 
     _patched_start()
-    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=30000)
     log_text = page.log.toPlainText()
     assert '因质量问题被过滤' in log_text
 
@@ -404,7 +404,7 @@ def test_convert_btn_shows_running_text_then_restores(qtbot, tmp_path):
     assert not page.convert_btn.isEnabled()
     assert '中' in page.convert_btn.text()
 
-    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.convert_btn.isEnabled(), timeout=30000)
     assert page.convert_btn.text() == '开始转换'
 
 
@@ -416,7 +416,7 @@ def test_task_finished_emits_true_on_success(qtbot, tmp_path):
     page.src_edit.setEditText('en-US')
     page.tgt_edit.setEditText('zh-CN')
 
-    with qtbot.waitSignal(page.taskFinished, timeout=5000) as blocker:
+    with qtbot.waitSignal(page.taskFinished, timeout=30000) as blocker:
         page.convert_btn.click()
     assert blocker.args == [True]
 

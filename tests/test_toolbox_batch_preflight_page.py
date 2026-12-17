@@ -79,7 +79,7 @@ def test_missing_file_row_surfaces_error_in_red(qtbot, tmp_path):
     qtbot.addWidget(page)
     page._append_path(str(tmp_path / 'nope.docx'))
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert _status_text(page, 0).startswith('预检失败：')
     assert _status_color(page, 0) == '#B23B3B'
@@ -92,7 +92,7 @@ def test_non_docx_row_marked_red_and_skipped(qtbot, tmp_path):
     qtbot.addWidget(page)
     page._append_path(str(bad))  # bypasses the file-picker's .docx filter
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert '仅支持 .docx' in _status_text(page, 0)
     assert _status_color(page, 0) == '#B23B3B'

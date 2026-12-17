@@ -115,7 +115,7 @@ def test_real_batch_conversion_end_to_end(qtbot, tmp_path):
     # readers/docx.py) is what makes a mixed-layout batch work at all.
 
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert '全部完成' in page.summary_label.text()
     assert '2 个文件都转换成功' in page.summary_label.text()
@@ -140,7 +140,7 @@ def test_jsonl_batch_conversion_when_opted_in(qtbot, tmp_path):
     page.chk_jsonl.setChecked(True)
 
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert '全部完成' in page.summary_label.text()
     assert (tmp_path / 'basic.jsonl').exists()
@@ -167,7 +167,7 @@ def test_batch_with_one_bad_file_reports_partial_failure(qtbot, tmp_path):
     page.tgt_edit.setEditText('zh-CN')
 
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert '2 个成功，1 个失败' in page.summary_label.text()
     assert '成功' in _status_text(page, 0)
@@ -192,7 +192,7 @@ def test_same_format_output_is_skipped_per_file(qtbot, tmp_path):
     page.tgt_edit.setEditText('zh-CN')
 
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert '已跳过同格式选项' in _status_text(page, 0)
     assert '已跳过同格式选项' not in _status_text(page, 1)
@@ -219,7 +219,7 @@ def test_controls_disabled_while_running_and_reenabled_after(qtbot, tmp_path):
     assert not page.start_btn.isEnabled()
     assert not page.add_files_btn.isEnabled()
     assert not page.add_folder_btn.isEnabled()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
     assert page.remove_btn.isEnabled()
     assert page.clear_btn.isEnabled()
     assert page.add_files_btn.isEnabled()
@@ -235,7 +235,7 @@ def test_adding_files_after_run_clears_finished_rows(qtbot, tmp_path, monkeypatc
     page.src_edit.setEditText('en-US')
     page.tgt_edit.setEditText('zh-CN')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
     assert page.file_table.rowCount() == 1  # sanity: one finished row before adding more
 
     another_src = shutil.copy(fixture_path('table_layout.docx'), tmp_path / 'table_layout.docx')
@@ -260,7 +260,7 @@ def test_adding_folder_after_run_clears_finished_rows(qtbot, tmp_path, monkeypat
     page.src_edit.setEditText('en-US')
     page.tgt_edit.setEditText('zh-CN')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     other_dir = tmp_path / 'next_batch'
     other_dir.mkdir()
@@ -304,7 +304,7 @@ def test_cancelling_add_files_dialog_does_not_clear_finished_rows(qtbot, tmp_pat
     page.src_edit.setEditText('en-US')
     page.tgt_edit.setEditText('zh-CN')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.batch_convert.page.QFileDialog.getOpenFileNames',

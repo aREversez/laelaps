@@ -22,7 +22,7 @@ Two guards, matching the two ways this bug can come back:
 import os
 
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QDialogButtonBox, QLabel, QMessageBox
 
 RESOURCES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                              'toolbox', 'resources')
@@ -69,12 +69,24 @@ def test_message_box_renders_a_painted_paper_surface(qtbot):
         box.show()
         qtbot.wait(0)  # let the offscreen platform lay the dialog out
         img = box.grab().toImage()
-        # Sample inside the dialog but away from its frame, the icon, the
-        # message label, and the button row: these spots are pure dialog
-        # surface (all verified paper after the fix; under the bug every
-        # one of them was rgba(0,0,0,0), i.e. never painted at all).
-        spots = ((12, 12), (img.width() - 20, 15),
-                 (img.width() // 2, 12), (8, img.height() // 2))
+        # Sample the strip of pure dialog surface between the message label
+        # and the button row, derived from the dialog's live child geometry
+        # rather than hardcoded pixel offsets. Fonts decide how far the
+        # text reaches and how tall its lines are: a hardcoded (x, 15)
+        # sampled the bare surface on the machine this was written on, but
+        # landed INSIDE the first text line on CI (the message's '→'
+        # resolved to a different fallback font there) and read back a
+        # saturated glyph pixel (#6aafec) -- a text-color phenomenon, not
+        # the regression this guards. The real regression leaves dialog
+        # pixels unpainted (rgba(0,0,0,0)), which these strip spots would
+        # capture just the same.
+        text_label = max(box.findChildren(QLabel), key=lambda l: len(l.text()))
+        buttons = box.findChild(QDialogButtonBox)
+        label_bottom = text_label.mapTo(box, text_label.rect().bottomLeft()).y()
+        buttons_top = buttons.mapTo(box, buttons.rect().topLeft()).y()
+        y = (label_bottom + buttons_top) // 2
+        spots = ((img.width() // 4, y), (img.width() // 2, y),
+                 (img.width() - img.width() // 4, y))
         for spot in spots:
             c = img.pixelColor(*spot)
             assert c == _PAPER, (

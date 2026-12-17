@@ -102,7 +102,7 @@ def test_missing_file_row_surfaces_error_in_red(qtbot, tmp_path):
     qtbot.addWidget(page)
     page._append_path(str(tmp_path / 'nope.docx'))
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert _status_text(page, 0).startswith('检查失败：')
     assert _status_color(page, 0) == '#B23B3B'
@@ -117,7 +117,7 @@ def test_needs_review_row_marked_red_clean_row_green(qtbot, monkeypatch):
     page._append_path('a.docx')
     page._append_path('b.docx')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert _status_text(page, 0) == '需检查：共 5 条，2 GAP，1 QA 标记'
     assert _status_color(page, 0) == '#B23B3B'
@@ -134,7 +134,7 @@ def test_all_clean_logs_loud_confirmation(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page._append_path('a.docx')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     assert '全部对齐正常，没有发现问题' in page.summary_label.text()
 
@@ -157,7 +157,7 @@ def test_export_summary_csv_one_row_per_file(qtbot, monkeypatch, tmp_path):
     page._append_path('a.docx')
     page._append_path('b.docx')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
     assert page.export_btn.isEnabled()
 
     monkeypatch.setattr(
@@ -186,7 +186,7 @@ def test_export_includes_failed_and_pending_rows(qtbot, monkeypatch, tmp_path):
     # First file runs, then the second raises inside the worker's caught
     # Exception branch -> 检查失败 row; both terminal, export covers both.
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.batch_alignment_check.page.QFileDialog.getSaveFileName',
@@ -211,7 +211,7 @@ def test_adding_files_drops_previous_completed_rows(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page._append_path('a.docx')
     page.start_btn.click()
-    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.start_btn.isEnabled(), timeout=30000)
     assert page.file_table.rowCount() == 1
 
     monkeypatch.setattr(

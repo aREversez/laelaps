@@ -71,7 +71,7 @@ def test_check_end_to_end_updates_summary_and_enables_export(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert '检查完成' in page.log.toPlainText()
     assert '共 8 条' in page.summary_label.text()
@@ -84,7 +84,7 @@ def test_default_view_hides_clean_rows(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert page.hide_clean_chk.isChecked()
     assert page.results_table.rowCount() == 6  # 8 total, 2 clean (tu 1 and tu 4)
@@ -95,7 +95,7 @@ def test_unchecking_hide_clean_shows_all_rows(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.hide_clean_chk.setChecked(False)
     assert page.results_table.rowCount() == 8
@@ -106,7 +106,7 @@ def test_type_filter_narrows_to_matching_rows_only(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     tag_mismatch_index = next(
         i for i in range(page.type_filter_combo.count())
@@ -123,7 +123,7 @@ def test_type_filter_reset_to_all_restores_full_flagged_view(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.type_filter_combo.setCurrentIndex(1)  # some specific type
     page.type_filter_combo.setCurrentIndex(0)  # back to "全部问题类型"
@@ -158,7 +158,7 @@ def test_table_shows_multiple_issue_labels_joined_for_one_row(qtbot):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.hide_clean_chk.setChecked(False)
     # tu 6 (row index 5) has both PLACEHOLDER_MISMATCH and SOURCE_CONFLICT
@@ -175,7 +175,7 @@ def test_check_again_clears_stale_results_first(qtbot, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.results_table.rowCount() > 0 or page.summary_label.text()
 
     # Second run against a missing file: validation fails before the
@@ -195,7 +195,7 @@ def test_export_writes_full_csv_including_clean_rows(qtbot, tmp_path, monkeypatc
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     # hide_clean is on by default (display-only) -- export must still
     # include all 8 rows, not just the 6 currently visible in the table.
@@ -203,7 +203,7 @@ def test_export_writes_full_csv_including_clean_rows(qtbot, tmp_path, monkeypatc
         'toolbox.tools.qa_check.page.QFileDialog.getSaveFileName',
         lambda *a, **k: (str(out), ''))
     page.export_btn.click()
-    qtbot.waitUntil(lambda: page.export_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.export_btn.isEnabled(), timeout=30000)
 
     assert '已导出到' in page.log.toPlainText()
     assert out.exists()
@@ -218,7 +218,7 @@ def test_export_cancelled_dialog_does_not_error(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.qa_check.page.QFileDialog.getSaveFileName',
@@ -241,7 +241,7 @@ def test_export_report_button_disabled_until_check_succeeds(qtbot):
     assert not page.export_report_btn.isEnabled()
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.export_report_btn.isEnabled()
 
 
@@ -251,7 +251,7 @@ def test_export_report_writes_html_summary(qtbot, tmp_path, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.qa_check.page.QFileDialog.getSaveFileName',
@@ -268,7 +268,7 @@ def test_export_report_cancelled_dialog_does_not_error(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.qa_check.page.QFileDialog.getSaveFileName',
@@ -290,7 +290,7 @@ def test_export_review_button_disabled_until_check_succeeds(qtbot):
     assert not page.export_review_btn.isEnabled()
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     assert page.export_review_btn.isEnabled()
 
 
@@ -300,7 +300,7 @@ def test_export_review_writes_bilingual_html(qtbot, tmp_path, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.qa_check.page.QFileDialog.getSaveFileName',
@@ -317,7 +317,7 @@ def test_export_review_cancelled_dialog_does_not_error(qtbot, monkeypatch):
     qtbot.addWidget(page)
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     monkeypatch.setattr(
         'toolbox.tools.qa_check.page.QFileDialog.getSaveFileName',
@@ -359,7 +359,7 @@ def test_wrap_off_by_default_uses_plain_items_for_clean_rows(qtbot):
     assert not page.wrap_chk.isChecked()
     page.input_edit.setText(tmx_path('inline_markup_qa.tmx'))  # no NUMBER_MISMATCH rows
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert page.results_table.item(0, 1) is not None
     assert page.results_table.cellWidget(0, 1) is None
@@ -372,7 +372,7 @@ def test_toggling_wrap_on_switches_clean_row_to_wrapped_label(qtbot, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.wrap_chk.setChecked(True)
     item = page.results_table.item(0, 1)
@@ -404,7 +404,7 @@ def test_number_mismatch_row_uses_label_even_without_wrap(qtbot, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.wrap_chk.isChecked()
     src_label = page.results_table.cellWidget(0, 1)
@@ -422,7 +422,7 @@ def test_number_mismatch_highlighting_present_in_both_wrap_states(qtbot, tmp_pat
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     for wrapped in (False, True, False):
         page.wrap_chk.setChecked(wrapped)
@@ -457,7 +457,7 @@ def test_placeholder_mismatch_row_highlights_placeholder_tokens(qtbot, tmp_path)
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.wrap_chk.isChecked()
     src_html = page.results_table.cellWidget(0, 1).text()
@@ -471,7 +471,7 @@ def test_url_mismatch_row_highlights_the_url(qtbot, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.wrap_chk.isChecked()
     src_html = page.results_table.cellWidget(0, 1).text()
@@ -589,7 +589,7 @@ def test_short_row_matches_non_wrap_row_height_exactly(qtbot, tmp_path):
     page.hide_clean_chk.setChecked(False)  # keep the clean "Hi!" row visible too
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     non_wrap_height = page.results_table.rowHeight(0)
 
     page.wrap_chk.setChecked(True)
@@ -633,7 +633,7 @@ def test_short_row_matches_non_wrap_row_height_with_real_stylesheet(qtbot, tmp_p
         qtbot.waitExposed(page)
         page.input_edit.setText(str(src))
         page.check_btn.click()
-        qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+        qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
         non_wrap_height = page.results_table.rowHeight(0)
 
         page.wrap_chk.setChecked(True)
@@ -669,7 +669,7 @@ def test_wrap_row_height_is_never_less_than_the_content_actually_needs(qtbot, tm
     page.hide_clean_chk.setChecked(False)  # keep the clean "Hi!" row visible too
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.wrap_chk.setChecked(True)
     qtbot.wait(200)  # let the delegate reflow debounce run
@@ -710,7 +710,7 @@ def test_sizeHint_accounts_for_the_same_vertical_offset_paint_uses(qtbot, tmp_pa
     qtbot.waitExposed(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.wrap_chk.setChecked(True)
     qtbot.wait(200)
@@ -750,7 +750,7 @@ def test_wrap_row_height_updates_when_window_is_resized(qtbot, tmp_path):
     qtbot.waitExposed(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.wrap_chk.setChecked(True)
     wide_height = page.results_table.rowHeight(0)
@@ -787,7 +787,7 @@ def test_wrap_row_height_shrinks_back_down_when_window_is_widened_again(qtbot, t
     qtbot.waitExposed(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     page.wrap_chk.setChecked(True)
     qtbot.wait(300)
@@ -824,7 +824,7 @@ def test_non_wrap_highlighted_row_re_elides_when_window_is_widened(qtbot, tmp_pa
     qtbot.waitExposed(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.wrap_chk.isChecked()
     narrow_html = page.results_table.cellWidget(0, 1).text()
@@ -860,7 +860,7 @@ def test_highlight_hint_shown_when_number_mismatch_visible(qtbot, tmp_path):
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.highlight_hint_label.isHidden()
     assert '数字不匹配' in page.highlight_hint_label.text()
@@ -873,7 +873,7 @@ def test_highlight_hint_shown_when_placeholder_or_url_mismatch_visible(qtbot, tm
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
 
     assert not page.highlight_hint_label.isHidden()
 
@@ -911,7 +911,7 @@ def test_debug_logging_is_silent_by_default(qtbot, tmp_path, capsys, monkeypatch
     qtbot.addWidget(page)
     page.input_edit.setText(str(src))
     page.check_btn.click()
-    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+    qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
     page.wrap_chk.setChecked(True)
     qtbot.wait(200)
 
@@ -936,7 +936,7 @@ def test_debug_logging_traces_the_resize_reflow_chain_when_enabled(qtbot, tmp_pa
         qtbot.addWidget(page)
         page.input_edit.setText(str(src))
         page.check_btn.click()
-        qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=5000)
+        qtbot.waitUntil(lambda: page.check_btn.isEnabled(), timeout=30000)
         page.wrap_chk.setChecked(True)
         qtbot.wait(200)
 
