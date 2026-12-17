@@ -21,6 +21,12 @@ language-toolbox = "toolbox.main:main"
 # suite of tests, well under any CI job timeout, so a hang fails loudly
 # with a traceback instead of stalling the job until GitHub kills it.
 addopts = "--timeout=120"
+# Some tests import test helpers as package members (``from tests import
+# docx_builder``, ``from tests.conftest import expected_path``). Plain
+# ``pytest`` (unlike ``python -m pytest``) does not put the rootdir on
+# sys.path, so that import fails in CI with ModuleNotFoundError. ``tests``
+# resolves as a namespace package once the rootdir is importable.
+pythonpath = ["."]
 
 [build-system]
 requires = ["setuptools>=68"]
