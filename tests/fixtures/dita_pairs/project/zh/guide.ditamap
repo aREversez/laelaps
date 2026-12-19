@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA Map//EN" "map.dtd">
+<map xml:lang="zh-CN">
+  <title>Acme Solver 指南</title>
+  <keydef keys="product"><topicmeta><keywords><keyword>Acme Solver</keyword></keywords></topicmeta></keydef>
+  <topicref href="topics/install.dita"/>
+</map>

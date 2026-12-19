@@ -10,6 +10,7 @@ DP path jump between pairs. ``tests/test_align_boundary.py`` asserts this
 directly by constructing a case where crossing the boundary would produce a
 cheaper (but wrong) alignment, and confirming the aligner doesn't take it.
 """
+import copy
 import math
 
 from language_tools.align.repair import NULL_REPAIRER
@@ -150,8 +151,9 @@ def align_paragraph_pairs(pairs, src_lang, tgt_lang, repairer=NULL_REPAIRER,
             units.append(TranslationUnit(
                 src_lang=src_lang, tgt_lang=tgt_lang,
                 src_text=src_text, tgt_text=tgt_text,
-                source_file=source_file, source_key=pair.key,
+                source_file=pair.source_file or source_file, source_key=pair.key,
                 meta={
+                    **copy.deepcopy(pair.meta),
                     'alignment_cost': round(align_cost, 4),
                     # e.g. '2:1' (two src sentences merged into one tgt
                     # sentence), '1:1' (the common case), '1:0'/'0:1' (a

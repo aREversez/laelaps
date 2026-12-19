@@ -114,6 +114,10 @@ def _matches(wanted, other):
 
 
 def _check_meta(record, where):
+    if record['format'] == 'dita-pairs':
+        raise ValueError('%s: this is a dita-pairs feed (the pairs of two languages), not a dita-text feed (the text '
+                         'of one); a monolingual input is the output of dita-text, and a pairs feed goes to '
+                         'biconvert' % where)
     if record['format'] != FORMAT:
         raise ValueError('%s: unknown feed format %r; this reader reads %r' % (where, record['format'], FORMAT))
     version = record.get('version')

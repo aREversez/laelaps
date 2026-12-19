@@ -16,7 +16,7 @@ import os
 from language_tools import qa as qa_module
 from language_tools.align.aligner import MOVE_LABELS, align_paragraph_pairs, move_label  # noqa: F401 -- re-exported for callers that used to import these from here
 from language_tools.align.repair import NULL_REPAIRER, load_repairs
-from language_tools.api import BILINGUAL_READERS
+from language_tools.api import BILINGUAL_READERS, resolve_languages
 
 
 def run(input_path, src_lang, tgt_lang, repair_path=None, reader_opts=None):
@@ -41,7 +41,8 @@ def run(input_path, src_lang, tgt_lang, repair_path=None, reader_opts=None):
             (ext, sorted(BILINGUAL_READERS)))
 
     repairer = load_repairs(repair_path) if repair_path else NULL_REPAIRER
-    pairs = BILINGUAL_READERS[ext](input_path, **(reader_opts or {}))
+    src_lang, tgt_lang, opts = resolve_languages(ext, input_path, src_lang, tgt_lang, reader_opts)
+    pairs = BILINGUAL_READERS[ext](input_path, **opts)
     units, ratio = align_paragraph_pairs(
         pairs, src_lang, tgt_lang, repairer=repairer, source_file=input_path)
     qa_module.run(units, ratio)

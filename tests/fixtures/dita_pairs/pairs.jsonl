@@ -1,0 +1,6 @@
+{"format":"dita-pairs","version":1,"src":"en-US","tgt":"zh-CN"}
+{"src":{"file":"topics/install.dita","line":4,"element":"title","text":"Install Acme Solver","keys":["product"]},"tgt":{"file":"topics/install.dita","line":4,"element":"title","text":"安装 Acme Solver","keys":["product"]},"by":"position","flags":[]}
+{"src":{"file":"topics/install.dita","line":5,"element":"shortdesc","text":"Install the program on your computer."},"tgt":{"file":"topics/install.dita","line":5,"element":"shortdesc","text":"在计算机上安装该程序。"},"by":"position","flags":[]}
+{"src":{"file":"topics/install.dita","line":7,"element":"p","id":"before","text":"Close all other programs. Then start the installer."},"tgt":{"file":"topics/install.dita","line":7,"element":"p","id":"before","text":"关闭所有其他程序。然后启动安装程序。"},"by":"id","flags":[]}
+{"src":{"file":"topics/install.dita","line":9,"element":"cmd","text":"Run the installer."},"tgt":{"file":"topics/install.dita","line":9,"element":"cmd","text":"运行安装程序。"},"by":"position","flags":[]}
+{"src":{"file":"topics/install.dita","line":10,"element":"cmd","text":"Restart the computer."},"tgt":{"file":"topics/install.dita","line":10,"element":"cmd","text":"重新启动计算机。"},"by":"position","flags":[]}

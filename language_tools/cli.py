@@ -37,7 +37,8 @@ def bounded_confidence(raw):
 def build_parser():
     p = argparse.ArgumentParser(
         prog='biconvert',
-        description='Convert bilingual files (docx/xlsx/csv/tsv) to translation-memory '
+        description='Convert bilingual files (docx/xlsx/csv/tsv, or a dita-corpus .jsonl '
+                    'pairs feed) to translation-memory '
                     'corpus formats (sdltm/tmx/csv), or convert between corpus formats '
                     '(tmx<->sdltm). A jsonl training-data export is also available via '
                     '--to jsonl (opt-in, not part of the default bundle).')
@@ -52,7 +53,8 @@ def build_parser():
                          'Default: sdltm, tmx, and csv all together (jsonl is opt-in only, '
                          'for LLM/MT training data -- pass --to jsonl explicitly to get it).')
     p.add_argument('--src', help='source language code, e.g. en-US. Required for docx/xlsx/'
-                                  'csv/tsv input; inferred from the file for tmx/sdltm input.')
+                                  'csv/tsv input; inferred from the file for tmx/sdltm input and for a '
+                                  'dita-corpus .jsonl feed (checked against the feed when given).')
     p.add_argument('--tgt', help='target language code, e.g. zh-CN. Same rules as --src.')
     p.add_argument('--layout', choices=['auto', 'numbered', 'table', 'alternating'], default='auto',
                     help='docx layout; ignored for non-docx input. Default: auto-detect.')

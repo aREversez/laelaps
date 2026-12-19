@@ -64,8 +64,17 @@ class ParagraphPair:
     ``key`` is the original paragraph number / row index, kept around purely
     for diagnostics (missing-pair warnings, QA reports); it is not assumed to
     be numeric or sequential by any downstream code.
+
+    ``source_file`` and ``meta`` are for a reader whose pairs each come from
+    somewhere of their own (a ``dita-corpus`` feed: the topic each pair was
+    written in, and how it was paired). ``source_file``, when set, is what the
+    resulting units carry instead of the file the caller named; ``meta`` is
+    copied onto each unit, beside the aligner's own fields. A reader that has
+    nothing of the kind leaves both alone and nothing changes for it.
     """
 
     key: str
     src_text: str
     tgt_text: str
+    source_file: str | None = None
+    meta: dict = field(default_factory=dict)
