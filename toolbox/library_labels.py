@@ -38,4 +38,5 @@ LIBRARY_LABELS = (
     tr_noop('首尾空格'),
     tr_noop('原文冲突'),
     tr_noop('译文冲突'),
+    tr_noop('两侧引用的键不同'),
 )

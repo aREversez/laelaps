@@ -22,6 +22,7 @@
  "首尾空格": "Espacios al inicio/final",
  "原文冲突": "Conflicto de origen",
  "译文冲突": "Conflicto de destino",
+ "两侧引用的键不同": "Claves distintas en los dos lados",
  "语言工具箱": "Herramientas de idiomas",
  "其它": "Otros",
  "、": ", ",

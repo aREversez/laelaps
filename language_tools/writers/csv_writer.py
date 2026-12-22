@@ -16,6 +16,10 @@ exactly (it hardcoded the header text). This mislabels reversed-direction
 conversions (a zh-CN->en-US run still gets an "EN,ZH" header) -- a
 pre-existing quirk kept as-is for Phase 1 fidelity, not fixed silently.
 
+Units of a ``dita-corpus`` feed (``meta['dita']`` with ``by``) add, after
+every other column, where each side is written, how the pair was made and its
+flags. No other input has these columns.
+
 ``include_qa=True`` appends confidence/status/issues columns from
 ``qa.run()`` (Phase 2). Defaults to False so the Phase 1 regression
 baseline's exact 3-column shape is untouched unless a caller opts in.
@@ -132,6 +136,9 @@ def write(path, units, src_label='EN', tgt_label='ZH', include_qa=False, include
             header += ['tm_source', 'tm_target']
         if include_semantic:
             header += ['semantic_issues']
+        include_dita = any('by' in u.meta.get('dita', {}) for u in units)
+        if include_dita:
+            header += ['source_file', 'source_line', 'target_file', 'target_line', 'paired_by', 'dita_flags']
         w.writerow(header)
         for i, u in enumerate(units, 1):
             row = [i, u.src_text.strip(), u.tgt_text.strip()]
@@ -152,4 +159,11 @@ def write(path, units, src_label='EN', tgt_label='ZH', include_qa=False, include
             if include_semantic:
                 hits = u.meta.get('semantic_issues', [])
                 row += [';'.join(_format_semantic_hit(h) for h in hits)]
+            if include_dita:
+                dita = u.meta.get('dita', {})
+                if 'by' in dita:
+                    row += [u.source_file, u.source_key, dita['tgt']['file'], dita['tgt']['line'],
+                            dita['by'], ';'.join(dita.get('flags', []))]
+                else:
+                    row += [''] * 6
             w.writerow(row)

@@ -578,6 +578,7 @@ ISSUE_LABELS = {
     'LEADING_TRAILING_SPACE': '首尾空格',
     'SOURCE_CONFLICT': '原文冲突',
     'TARGET_CONFLICT': '译文冲突',
+    'KEYS_DIFFER': '两侧引用的键不同',
 }
 
 
@@ -669,6 +670,12 @@ def run(units, length_ratio):
             issues.append('SOURCE_CONFLICT')
         if len(tgt_to_sources.get(tgt, ())) > 1:
             issues.append('TARGET_CONFLICT')
+
+        # The one flag of a dita-corpus pair that no check here can find from the text. Its `numbers-differ` and
+        # `length-ratio` are left to the checks above, which know more about numbers and look at the sentence, not
+        # the block.
+        if 'keys-differ' in u.meta.get('dita', {}).get('flags', ()):
+            issues.append('KEYS_DIFFER')
 
         u.meta['qa_issues'] = issues
         u.meta['qa_confidence'] = 1.0 if not issues else max(0.0, 1.0 - 0.25 * len(issues))

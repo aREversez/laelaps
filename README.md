@@ -56,7 +56,7 @@ biconvert input.docx --src en-US --tgt zh-CN --min-confidence 0.6   # 低质量�
 biconvert pairs.jsonl -o corpus                                       # pairs.jsonl 是 `dita-corpus` 的输出（中英配对的 DITA 文本）；语言写在文件里，--src/--tgt 可省
 ```
 
-`biconvert --help` 看完整参数。双语源文件除了 docx/xlsx/csv/tsv，还可以是 [`dita-corpus`](https://github.com/aREversez/dita-tools/tree/main/packages/dita-corpus) 输出的 **DITA 配对 feed（`.jsonl`）**：`dita-corpus` 负责读两个语言版本的 DITA 项目并按路径/`@id`/位置配对，这里只读配对结果，再在每一对内部做句对齐（不跨对，和 docx 的段落一样）。feed 第一行的 format 记录写明了两种语言，所以 `--src`/`--tgt` 可省，给了就会与文件核对；两边写反了会明确报错（`swapped`）而不是静默产出一份反的语料。每个单元的 `source_file`/`source_key` 是源文所在的 DITA 主题和行号，`meta['dita']` 带配对方式（`id` 或 `position`，后者把握更小）、`flags` 和译文一侧的位置。`tmtool leverage` 要的是单语的 `dita-text` feed，传 `dita-corpus` 的配对 feed 会报错并指向 `biconvert`。
+`biconvert --help` 看完整参数。双语源文件除了 docx/xlsx/csv/tsv，还可以是 [`dita-corpus`](https://github.com/aREversez/dita-tools/tree/main/packages/dita-corpus) 输出的 **DITA 配对 feed（`.jsonl`）**：`dita-corpus` 负责读两个语言版本的 DITA 项目并按路径/`@id`/位置配对，这里只读配对结果，再在每一对内部做句对齐（不跨对，和 docx 的段落一样）。feed 第一行的 format 记录写明了两种语言，所以 `--src`/`--tgt` 可省，给了就会与文件核对；两边写反了会明确报错（`swapped`）而不是静默产出一份反的语料。每个单元的 `source_file`/`source_key` 是源文所在的 DITA 主题和行号，`meta['dita']` 带配对方式（`id` 或 `position`，后者把握更小）、`flags` 和译文一侧的位置。这些信息会写进导出文件：TMX 每个 `<tu>` 带 `x-dita-source`/`x-dita-target`/`x-dita-by`/`x-dita-flag` 几种 `<prop>`，CSV 在最后追加 `source_file`/`source_line`/`target_file`/`target_line`/`paired_by`/`dita_flags` 列；`--qa` 把 `keys-differ` 报为 `KEYS_DIFFER`。`tmtool leverage` 要的是单语的 `dita-text` feed，传 `dita-corpus` 的配对 feed 会报错并指向 `biconvert`。
 
 ### TM 维护（`tmtool` 命令行 / GUI「语料维护」「对齐检查」页）
 

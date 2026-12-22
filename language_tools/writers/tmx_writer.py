@@ -30,6 +30,17 @@ def _seg_body(unit_text, unit_markup):
     return ''.join(parts)
 
 
+def _dita_props(unit):
+    """The <prop>s that say where a unit of a ``dita-corpus`` feed came from; empty for any other unit."""
+    dita = unit.meta.get('dita', {})
+    if 'by' not in dita:
+        return []
+    tgt = dita['tgt']
+    return [('x-dita-source', '%s:%s' % (unit.source_file, unit.source_key)),
+            ('x-dita-target', '%s:%s' % (tgt['file'], tgt['line'])),
+            ('x-dita-by', dita['by'])] + [('x-dita-flag', flag) for flag in dita.get('flags', [])]
+
+
 def write(path, units, src_lang, tgt_lang):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     # newline='\n': without it Python translates every '\n' to os.linesep on
@@ -57,6 +68,8 @@ def write(path, units, src_lang, tgt_lang):
                 attrs += ' changedate="%s"' % normalize_ts(
                     u.modified_at, '%Y%m%dT%H%M%SZ', created)
             f.write('    <tu %s creationid="laelaps">\n' % attrs)
+            for kind, value in _dita_props(u):
+                f.write('      <prop type="%s">%s</prop>\n' % (kind, esc(value)))
             f.write('      <tuv xml:lang="%s"><seg>%s</seg></tuv>\n'
                     % (src_lang, _seg_body(src_text, getattr(u, 'src_markup', None))))
             f.write('      <tuv xml:lang="%s"><seg>%s</seg></tuv>\n'

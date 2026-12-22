@@ -1,15 +1,18 @@
+import csv
 import json
 import os
 import shutil
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 import pytest
 
 from language_tools import align_report, api, mono
 from language_tools.align.aligner import align_paragraph_pairs
-from language_tools.model import ParagraphPair
+from language_tools.model import ParagraphPair, TranslationUnit
 from language_tools.readers import dita_pairs
+from language_tools.writers import csv_writer, tmx_writer
 
 HERE = os.path.join(os.path.dirname(__file__), 'fixtures')
 PAIRS = os.path.join(HERE, 'dita_pairs', 'pairs.jsonl')
@@ -271,3 +274,35 @@ def test_biconvert_says_swapped_in_one_line_and_exits_1(tmp_path):
 def test_the_monolingual_reader_names_a_pairs_feed_as_that():
     with pytest.raises(ValueError, match=r'dita-pairs.*two languages.*biconvert'):
         mono.read_source(PAIRS, 'en-US', 'zh-CN')
+
+
+# ---- what a dita pair keeps in the files that are written --------------------
+
+def test_tmx_csv_and_qa_keep_where_each_pair_came_from(tmp_path):
+    feed = _feed(tmp_path, META, _rec(flags=['keys-differ', 'numbers-differ'],
+                                      src={'file': 'topics/a&b.dita', 'line': 3}, tgt={'line': 9}))
+    out = str(tmp_path / 'corpus')
+    api.convert(feed, out, formats=('tmx', 'csv'), qa=True)
+
+    tu = ET.parse(out + '.tmx').find('body/tu')
+    assert [(p.get('type'), p.text) for p in tu.findall('prop')] == [
+        ('x-dita-source', 'topics/a&b.dita:3'), ('x-dita-target', 'topics/a.dita:9'), ('x-dita-by', 'position'),
+        ('x-dita-flag', 'keys-differ'), ('x-dita-flag', 'numbers-differ')]
+    assert len(tu.findall('tuv')) == 2
+
+    with open(out + '.csv', encoding='utf-8-sig', newline='') as f:
+        header, row = list(csv.reader(f))
+    got = dict(zip(header, row))
+    assert [got[k] for k in ('source_file', 'source_line', 'target_file', 'target_line', 'paired_by', 'dita_flags')] == [
+        'topics/a&b.dita', '3', 'topics/a.dita', '9', 'position', 'keys-differ;numbers-differ']
+    # keys-differ is the flag QA cannot find for itself; numbers-differ is left to its own number check, which
+    # finds nothing wrong in this pair.
+    assert got['issues'] == '两侧引用的键不同(KEYS_DIFFER)'
+
+
+def test_a_source_without_dita_pairs_has_no_dita_columns_or_props(tmp_path):
+    units = [TranslationUnit('en-US', 'zh-CN', 'Hello.', '你好。', meta={'dita': {'element': 'p'}})]
+    csv_writer.write(str(tmp_path / 'a.csv'), units)
+    tmx_writer.write(str(tmp_path / 'a.tmx'), units, 'en-US', 'zh-CN')
+    assert (tmp_path / 'a.csv').read_text(encoding='utf-8-sig').splitlines()[0] == 'No,EN,ZH'
+    assert '<prop' not in (tmp_path / 'a.tmx').read_text(encoding='utf-8')

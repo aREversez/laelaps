@@ -22,6 +22,7 @@
  "首尾空格": "Leading/trailing spaces",
  "原文冲突": "Source conflict",
  "译文冲突": "Target conflict",
+ "两侧引用的键不同": "Different keys on the two sides",
  "语言工具箱": "Language Toolbox",
  "其它": "Other",
  "、": ", ",
